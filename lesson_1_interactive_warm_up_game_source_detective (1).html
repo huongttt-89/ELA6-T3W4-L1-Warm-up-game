@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WPA ELA Grade 6 • Lesson 1 Warm-Up: Source Detective</title>
+  <style>
+    :root {
+      --maroon: #5E1924;
+      --maroon-dark: #431018;
+      --cream: #FAF5EE;
+      --gold: #B68B4C;
+      --gold-light: #F5E6CC;
+      --ink: #1e293b;
+      --muted: #475569;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f1f5f9;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 780px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
+    }
+    .header {
+      background: var(--maroon);
+      color: #ffffff;
+      padding: 20px 24px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .header-meta {
+      font-size: 12.5px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+    .header h1 {
+      margin: 6px 0 4px 0;
+      font-size: 22px;
+    }
+    .header p {
+      margin: 0;
+      font-size: 14px;
+      color: #f8fafc;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--cream);
+      padding: 12px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--maroon);
+    }
+    .hud span.badge {
+      background: #ffffff;
+      border: 1px solid var(--gold);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .stage {
+      padding: 24px;
+    }
+    .intro-box {
+      background: var(--cream);
+      border-left: 4px solid var(--maroon);
+      padding: 16px 18px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .clue-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .clue-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      font-size: 13.5px;
+    }
+    .clue-card strong {
+      color: var(--maroon);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .prompt-tag {
+      display: inline-block;
+      background: var(--gold);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .scenario-card {
+      background: var(--cream);
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid var(--maroon);
+      padding: 16px 18px;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 15px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-weight: 500;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--maroon);
+      background: var(--cream);
+    }
+    .opt-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #14532d;
+      font-weight: 700;
+    }
+    .opt-btn.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #7f1d1d;
+    }
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-bg); border-left: 4px solid var(--green); color: #14532d; }
+    .feedback.no { background: var(--red-bg); border-left: 4px solid var(--red); color: #7f1d1d; }
+    .primary-btn {
+      margin-top: 18px;
+      background: var(--maroon);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: var(--maroon-dark); }
+    .hidden { display: none; }
+    .score-banner {
+      text-align: center;
+      padding: 20px;
+      background: var(--cream);
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+    }
+    .score-big {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--maroon);
+      margin: 6px 0;
+    }
+    @media (max-width: 600px) {
+      .clue-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="header">
+      <div class="header-meta">Grade 6 English Language Arts • Term 3 Week 4 – Lesson 1 Warm-Up</div>
+      <h1>🕵️ Source Detective: Credible Evidence or Weak Claim?</h1>
+      <p>Unit 3 Performance Task Warm-Up (pp. 260–261) • Spot trustworthy research, strong evidence &amp; honest paraphrasing!</p>
+    </div>
+
+    <div class="hud">
+      <span id="q-counter">Round 1 of 6</span>
+      <span class="badge">Score: <span id="score">0</span> / 6</span>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="stage">
+      <div class="intro-box">
+        <strong>Mission Briefing:</strong> Before your group builds its multimedia argument on <em>“Do the benefits of technology outweigh its disadvantages?”</em>, test your research detective skills! You will examine 6 quick research clues and choose the strongest answer.
+      </div>
+      <div class="clue-grid">
+        <div class="clue-card"><strong>1. Credible Sources</strong>Written by experts, universities, or trusted organizations—not anonymous rumors.</div>
+        <div class="clue-card"><strong>2. Strong Evidence</strong>Uses real facts, studies, or text examples instead of personal guesses.</div>
+        <div class="clue-card"><strong>3. Honest Paraphrasing</strong>Rewrites information in your own words and names the source.</div>
+        <div class="clue-card"><strong>4. Clear Position</strong>Directly answers whether benefits or drawbacks are stronger.</div>
+      </div>
+      <button class="primary-btn" onclick="startGame()">🎮 Start Warm-Up Challenge</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="stage hidden">
+      <div class="prompt-tag" id="skill-tag">Skill Focus</div>
+      <div class="scenario-card" id="question-text"></div>
+      <div class="options" id="options-box"></div>
+      <div class="feedback" id="feedback-box"></div>
+      <button class="primary-btn hidden" id="next-btn" onclick="nextQuestion()">Next Clue →</button>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end-screen" class="stage hidden">
+      <div class="score-banner">
+        <div class="prompt-tag">Warm-Up Complete!</div>
+        <div class="score-big" id="final-score">6 / 6</div>
+        <p id="final-msg" style="font-size: 15.5px; max-width: 540px; margin: 10px auto 18px auto;"></p>
+        <button class="primary-btn" onclick="startGame()">🔄 Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        tag: "Source Credibility",
+        q: "Your group needs a fact about how screen time affects middle school sleep. Which source is MOST credible?",
+        opts: [
+          "A pediatric sleep study published on a children’s hospital (.org) website",
+          "An anonymous comment under a video game livestream",
+          "A meme shared by a random social media fan page"
+        ],
+        ans: 0,
+        why: "Correct! A children’s hospital (.org) article written by medical experts provides verified, trustworthy evidence."
+      },
+      {
+        tag: "Evidence vs. Opinion",
+        q: "Which statement is strong evidence rather than just a personal opinion?",
+        opts: [
+          "Phones are super boring and nobody really needs them anyway.",
+          "In a 2023 survey of 1,000 teens, 68% said phone notifications distracted them during homework.",
+          "Everyone in my class thinks tablets are the coolest invention ever."
+        ],
+        ans: 1,
+        why: "Spot on! Specific survey data (68% of 1,000 teens) gives concrete evidence that supports a claim."
+      },
+      {
+        tag: "Paraphrasing vs. Plagiarism",
+        q: "Original text: 'Blue light from screens delays the brain’s release of melatonin, a hormone that signals sleep.' Which student response is a proper PARAPHRASE?",
+        opts: [
+          "Blue light from screens delays the brain’s release of melatonin, a hormone that signals sleep.",
+          "According to the National Sleep Foundation, light from digital devices can slow down the sleep hormone melatonin in our brains.",
+          "Blue light from screens slows the brain’s release of melatonin, a hormone signaling sleep."
+        ],
+        ans: 1,
+        why: "Great job! Option B puts the idea into fresh words and credits the source instead of copying or changing only two words."
+      },
+      {
+        tag: "Connecting to Unit 3 Readings",
+        q: "In 'The Black Hole of Technology,' what drawback of digital devices does the author highlight?",
+        opts: [
+          "Computers can run out of battery during a long flight.",
+          "Constant digital distractions can pull people away from real-world focus and meaningful moments.",
+          "Robots will replace all school teachers by next year."
+        ],
+        ans: 1,
+        why: "Yes! 'The Black Hole of Technology' warns that constant notifications and screens can absorb our attention."
+      },
+      {
+        tag: "Refocusing Inquiry",
+        q: "Your group’s question is: 'Do the benefits of technology outweigh its disadvantages?' Which research question is TOO off-topic?",
+        opts: [
+          "How do educational apps help students with learning differences?",
+          "What year was the very first telephone patent filed in the 1800s?",
+          "How does daily social media use affect teen friendships and focus?"
+        ],
+        ans: 1,
+        why: "Exactly! The history of 1800s telephone patents does not help answer whether modern technology’s benefits outweigh its drawbacks."
+      },
+      {
+        tag: "Purposeful Multimedia",
+        q: "Your group argues that technology improves medical care. Which multimedia item best supports this reason?",
+        opts: [
+          "A colorful cartoon of a dancing robot with pop music",
+          "A labeled diagram showing how a 3-D printed prosthetic hand helps a child grasp objects",
+          "A photo of a crowded shopping mall"
+        ],
+        ans: 1,
+        why: "Awesome! A labeled diagram of a 3-D printed prosthetic hand directly clarifies and proves the medical benefit."
+      }
+    ];
+
+    let idx = 0;
+    let score = 0;
+    let answered = false;
+
+    function startGame() {
+      idx = 0;
+      score = 0;
+      document.getElementById("score").textContent = "0";
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = questions[idx];
+      document.getElementById("q-counter").textContent = `Round ${idx + 1} of ${questions.length}`;
+      document.getElementById("skill-tag").textContent = item.tag;
+      document.getElementById("question-text").textContent = item.q;
+      const box = document.getElementById("options-box");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+        btn.onclick = () => checkAnswer(i, btn);
+        box.appendChild(btn);
+      });
+      const fb = document.getElementById("feedback-box");
+      fb.className = "feedback";
+      fb.textContent = "";
+      document.getElementById("next-btn").classList.add("hidden");
+    }
+
+    function checkAnswer(choice, btn) {
+      if (answered) return;
+      answered = true;
+      const item = questions[idx];
+      const buttons = document.querySelectorAll(".opt-btn");
+      buttons.forEach(b => b.disabled = true);
+      const fb = document.getElementById("feedback-box");
+      if (choice === item.ans) {
+        score++;
+        document.getElementById("score").textContent = score;
+        btn.classList.add("correct");
+        fb.className = "feedback show ok";
+        fb.textContent = "✅ " + item.why;
+      } else {
+        btn.classList.add("wrong");
+        buttons[item.ans].classList.add("correct");
+        fb.className = "feedback show no";
+        fb.textContent = "❌ Not quite! " + item.why;
+      }
+      document.getElementById("next-btn").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      idx++;
+      if (idx < questions.length) {
+        renderQuestion();
+      } else {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("end-screen").classList.remove("hidden");
+        document.getElementById("final-score").textContent = `${score} / ${questions.length}`;
+        document.getElementById("final-msg").textContent =
+          score >= 5
+            ? "Outstanding detective work! You are ready to evaluate sources, paraphrase facts, and build your group’s argument."
+            : "Nice effort! Review the clues on source credibility and paraphrasing, then jump into Lesson 1.";
+      }
+    }
+  </script>
+</body>
+</html>
